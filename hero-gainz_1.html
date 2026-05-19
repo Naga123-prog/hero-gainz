@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HERO GAINZ — Workout Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05060f;
+  --surface: #0b0d1e;
+  --card: #0f1128;
+  --border: #1e2147;
+  --gold: #ffd000;
+  --gold2: #ffaa00;
+  --red: #ff3b3b;
+  --blue: #3b8fff;
+  --cyan: #00e5ff;
+  --green: #39ff14;
+  --text: #e8eaf6;
+  --muted: #5a5f8a;
+  --dada-color: #3b8fff;
+  --trisep-color: #ff3b8f;
+  --kaki-color: #39ff14;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* === EPIC BACKGROUND === */
+.bg-wrap {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+}
+.bg-rays {
+  position: absolute;
+  top: -50%; left: 50%;
+  width: 200vw; height: 200vw;
+  transform: translateX(-50%);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg, rgba(255,208,0,0.03) 10deg, transparent 20deg,
+    transparent 40deg, rgba(59,143,255,0.03) 50deg, transparent 60deg,
+    transparent 80deg, rgba(255,208,0,0.02) 90deg, transparent 100deg,
+    transparent 120deg, rgba(57,255,20,0.02) 130deg, transparent 140deg,
+    transparent 160deg, rgba(59,143,255,0.03) 170deg, transparent 180deg,
+    transparent 200deg, rgba(255,208,0,0.03) 210deg, transparent 220deg,
+    transparent 240deg, rgba(255,59,59,0.02) 250deg, transparent 260deg,
+    transparent 280deg, rgba(255,208,0,0.03) 290deg, transparent 300deg,
+    transparent 320deg, rgba(59,143,255,0.02) 330deg, transparent 340deg,
+    transparent 360deg
+  );
+  animation: rotateBg 60s linear infinite;
+}
+@keyframes rotateBg { to { transform: translateX(-50%) rotate(360deg); } }
+
+.bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,208,0,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,208,0,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+.glow-gold { width: 600px; height: 600px; top: -200px; left: -100px; background: rgba(255,208,0,0.06); }
+.glow-blue { width: 500px; height: 500px; top: 30%; right: -150px; background: rgba(59,143,255,0.07); }
+.glow-red  { width: 400px; height: 400px; bottom: -100px; left: 30%; background: rgba(255,59,59,0.05); }
+
+.halftone {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(255,208,0,0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+}
+
+/* === LAYOUT === */
+.app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 1.5rem 1.5rem 5rem; }
+
+/* === HEADER === */
+.header { text-align: center; margin-bottom: 2rem; padding-top: 1rem; position: relative; }
+.hero-badge {
+  display: inline-block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; letter-spacing: 4px;
+  color: var(--gold);
+  background: rgba(255,208,0,0.08);
+  border: 1px solid rgba(255,208,0,0.25);
+  padding: 5px 16px; border-radius: 2px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.logo-wrap { position: relative; display: inline-block; }
+.logo {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(56px, 12vw, 96px);
+  letter-spacing: 6px;
+  line-height: 1;
+  background: linear-gradient(135deg, #ffd000 0%, #ffaa00 40%, #ff6b00 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(255,208,0,0.5));
+  display: block;
+}
+.logo-shadow {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(56px, 12vw, 96px);
+  letter-spacing: 6px;
+  line-height: 1;
+  color: rgba(255,59,59,0.3);
+  position: absolute;
+  top: 4px; left: 4px; z-index: -1;
+  display: block;
+}
+.logo-sub {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px; letter-spacing: 6px;
+  color: var(--muted); text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* === STAT BAR === */
+.stat-bar {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 1.5rem 0;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px 16px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.streak::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.stat-card.total::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+.stat-card.power::before { background: linear-gradient(90deg, var(--red), #ff8c00); }
+
+.stat-num {
+  font-family: 'Bangers', cursive;
+  font-size: 42px; line-height: 1;
+}
+.stat-card.streak .stat-num { color: var(--gold); text-shadow: 0 0 20px rgba(255,208,0,0.6); }
+.stat-card.total .stat-num { color: var(--cyan); text-shadow: 0 0 20px rgba(0,229,255,0.5); }
+.stat-card.power .stat-num { color: var(--red); text-shadow: 0 0 20px rgba(255,59,59,0.5); }
+
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 2px;
+  color: var(--muted); text-transform: uppercase;
+  margin-top: 2px;
+}
+.stat-icon { font-size: 20px; margin-bottom: 4px; }
+
+/* === SECTION TITLES === */
+.section-title {
+  font-family: 'Bangers', cursive;
+  font-size: 28px; letter-spacing: 4px;
+  color: var(--gold);
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 1rem;
+}
+.section-title::after {
+  content: ''; flex: 1;
+  height: 1px; background: linear-gradient(90deg, var(--border), transparent);
+}
+.section-title .icon { font-size: 22px; }
+
+/* === CALENDAR === */
+.calendar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+  position: relative; overflow: hidden;
+}
+.calendar-wrap::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--red), var(--blue));
+}
+.cal-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.cal-month {
+  font-family: 'Bangers', cursive;
+  font-size: 24px; letter-spacing: 3px; color: var(--text);
+}
+.cal-btn {
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--gold); font-size: 18px; width: 34px; height: 34px;
+  border-radius: 4px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-weight: bold;
+}
+.cal-btn:hover { background: rgba(255,208,0,0.1); border-color: var(--gold); }
+
+.cal-days-header {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; margin-bottom: 6px;
+}
+.cal-day-name {
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 1px;
+  color: var(--muted); padding: 4px 0;
+}
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px; font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+}
+.cal-cell.empty { cursor: default; }
+.cal-cell.has-data { color: var(--text); }
+.cal-cell:not(.empty):hover { border-color: var(--border); background: rgba(255,255,255,0.05); }
+.cal-cell.today {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(255,208,0,0.2);
+}
+.cal-cell.selected {
+  background: rgba(255,208,0,0.12);
+  border-color: var(--gold2);
+}
+/* Partial done */
+.cal-cell.partial {
+  background: rgba(255,170,0,0.15);
+  border-color: rgba(255,170,0,0.3);
+  color: var(--gold2);
+}
+/* Full done */
+.cal-cell.full-done {
+  background: linear-gradient(135deg, rgba(57,255,20,0.2), rgba(0,229,255,0.15));
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(57,255,20,0.25);
+  font-weight: 700;
+}
+.cal-cell.full-done::after {
+  content: '★';
+  position: absolute; top: 1px; right: 2px;
+  font-size: 7px; color: var(--gold);
+}
+
+/* === DAY DETAIL === */
+.day-detail {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  margin-top: 10px;
+  display: none;
+  animation: slideDown 0.3s ease;
+}
+.day-detail.show { display: block; }
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.detail-title {
+  font-family: 'Bangers', cursive;
+  font-size: 18px; letter-spacing: 2px;
+  color: var(--gold); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.detail-items { display: flex; flex-direction: column; gap: 6px; }
+.detail-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px; font-weight: 500;
+}
+.detail-item .di-check { font-size: 16px; }
+.detail-item.done-item { border-color: rgba(57,255,20,0.3); }
+.detail-item .di-name { flex: 1; }
+.detail-item .di-cat {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 1px;
+  padding: 2px 8px; border-radius: 2px;
+}
+.detail-empty {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px; color: var(--muted);
+  letter-spacing: 2px; text-align: center;
+  padding: 12px;
+}
+
+/* === TODAY PROGRESS === */
+.today-section { margin-bottom: 2rem; }
+.today-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.today-date {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px; color: var(--muted); letter-spacing: 2px;
+}
+.power-bar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  position: relative; overflow: hidden;
+}
+.power-label-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.power-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; letter-spacing: 2px; color: var(--muted);
+  text-transform: uppercase;
+}
+.power-pct {
+  font-family: 'Bangers', cursive;
+  font-size: 32px; color: var(--gold);
+  text-shadow: 0 0 16px rgba(255,208,0,0.5);
+  line-height: 1;
+}
+.power-track {
+  height: 10px; background: var(--border); border-radius: 5px;
+  overflow: hidden; position: relative;
+}
+.power-fill {
+  height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, #ffd000, #ff6b00);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 16px rgba(255,208,0,0.6);
+  position: relative;
+}
+.power-fill::after {
+  content: '';
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 20px;
+  background: rgba(255,255,255,0.3);
+  filter: blur(4px);
+  border-radius: 5px;
+}
+.power-dots { display: flex; gap: 10px; margin-top: 10px; }
+.pdot {
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--border);
+  transition: all 0.4s;
+}
+.pdot.lit {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  animation: pdotPulse 2s ease-in-out infinite;
+}
+@keyframes pdotPulse {
+  0%,100% { box-shadow: 0 0 6px var(--gold); }
+  50% { box-shadow: 0 0 16px var(--gold), 0 0 30px rgba(255,208,0,0.3); }
+}
+
+/* === EXERCISE CARDS === */
+.exercises { display: flex; flex-direction: column; gap: 14px; }
+
+.ex-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.3s, transform 0.15s, box-shadow 0.3s;
+  position: relative;
+}
+.ex-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.ex-card.done {
+  border-color: var(--green);
+  box-shadow: 0 0 20px rgba(57,255,20,0.15), 0 4px 20px rgba(0,0,0,0.3);
+}
+
+/* Left stripe */
+.ex-card::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  border-radius: 8px 0 0 8px;
+}
+.ex-card[data-cat="dada"]::before { background: var(--dada-color); box-shadow: 0 0 10px var(--dada-color); }
+.ex-card[data-cat="trisep"]::before { background: var(--trisep-color); box-shadow: 0 0 10px var(--trisep-color); }
+.ex-card[data-cat="kaki"]::before { background: var(--kaki-color); box-shadow: 0 0 10px var(--kaki-color); }
+
+.ex-card.done::before { background: var(--green); box-shadow: 0 0 16px var(--green); }
+
+/* Comic panel diagonal */
+.ex-card::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: linear-gradient(225deg, rgba(255,208,0,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.ex-header {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+  gap: 1rem;
+}
+.ex-num {
+  font-family: 'Bangers', cursive;
+  font-size: 52px; line-height: 1;
+  color: var(--border);
+  transition: color 0.3s;
+  user-select: none;
+}
+.ex-card.done .ex-num { color: rgba(57,255,20,0.2); }
+
+.ex-info { min-width: 0; }
+.ex-cat-tag {
+  display: inline-block;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 2px 8px; border-radius: 2px;
+  margin-bottom: 4px; border: 1px solid;
+}
+.ex-card[data-cat="dada"] .ex-cat-tag { color: var(--dada-color); border-color: var(--dada-color); background: rgba(59,143,255,0.08); }
+.ex-card[data-cat="trisep"] .ex-cat-tag { color: var(--trisep-color); border-color: var(--trisep-color); background: rgba(255,59,143,0.08); }
+.ex-card[data-cat="kaki"] .ex-cat-tag { color: var(--kaki-color); border-color: var(--kaki-color); background: rgba(57,255,20,0.08); }
+.ex-card.done .ex-cat-tag { color: var(--green); border-color: var(--green); background: rgba(57,255,20,0.08); }
+
+.ex-name {
+  font-family: 'Bangers', cursive;
+  font-size: 30px; letter-spacing: 2px; line-height: 1;
+  color: var(--text); transition: color 0.3s;
+}
+.ex-card.done .ex-name { color: var(--green); text-shadow: 0 0 16px rgba(57,255,20,0.4); }
+
+.ex-sets { font-size: 13px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+
+.ex-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.ex-check {
+  width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: transparent;
+  transition: all 0.4s;
+  flex-shrink: 0;
+}
+.ex-card.done .ex-check {
+  background: var(--green); border-color: var(--green);
+  color: #000; font-weight: 900;
+  box-shadow: 0 0 20px rgba(57,255,20,0.6);
+  animation: checkPulse 2.5s ease-in-out infinite;
+}
+@keyframes checkPulse {
+  0%,100% { box-shadow: 0 0 12px rgba(57,255,20,0.5); }
+  50% { box-shadow: 0 0 28px rgba(57,255,20,0.9), 0 0 48px rgba(57,255,20,0.3); }
+}
+
+.ex-hint {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px; letter-spacing: 1px; color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Body expand */
+.ex-body {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+  border-top: 0px solid var(--border);
+}
+.ex-card.open .ex-body {
+  max-height: 700px;
+  border-top-width: 1px;
+}
+.ex-body-inner { padding: 1.25rem 1.5rem; }
+
+.steps-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px; letter-spacing: 3px; color: var(--muted);
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.steps { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.step {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px; line-height: 1.5; color: #8a90c0;
+  transition: all 0.2s;
+}
+.step:hover { border-color: #2a2f5a; color: var(--text); }
+.step-n {
+  font-family: 'Bangers', cursive;
+  font-size: 22px; line-height: 1;
+  min-width: 20px; color: var(--muted);
+}
+.tip-box {
+  margin-top: 1rem; padding: 10px 14px;
+  background: rgba(255,208,0,0.05);
+  border: 1px solid rgba(255,208,0,0.2);
+  border-radius: 4px;
+  font-size: 13px; color: rgba(255,208,0,0.7); line-height: 1.5;
+}
+.done-btn {
+  margin-top: 1.25rem; width: 100%;
+  padding: 14px;
+  background: transparent;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-family: 'Bangers', cursive;
+  font-size: 22px; letter-spacing: 4px;
+  border-radius: 4px; cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  position: relative; overflow: hidden;
+}
+.done-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,208,0,0.1), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.4s;
+}
+.done-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 24px rgba(255,208,0,0.5); }
+.done-btn:hover::before { transform: translateX(100%); }
+.done-btn:active { transform: scale(0.98); }
+.ex-card.done .done-btn { display: none; }
+
+.done-complete-label {
+  display: none; margin-top: 1rem; text-align: center;
+  font-family: 'Bangers', cursive;
+  font-size: 24px; letter-spacing: 5px;
+  color: var(--green); text-shadow: 0 0 20px rgba(57,255,20,0.6);
+}
+.ex-card.done .done-complete-label { display: block; }
+
+/* === FINISH SCREEN === */
+.finish-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(5,6,15,0.95);
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 2rem;
+}
+.finish-overlay.show { display: flex; }
+.finish-emblem {
+  font-size: 80px;
+  animation: emblemBounce 0.6s cubic-bezier(0.36,0.07,0.19,0.97) both;
+  margin-bottom: 1rem;
+}
+@keyframes emblemBounce {
+  0%,100% { transform: scale(1); }
+  25% { transform: scale(1.3) rotate(-5deg); }
+  50% { transform: scale(0.9); }
+  75% { transform: scale(1.1) rotate(3deg); }
+}
+.finish-title-main {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(48px, 12vw, 80px);
+  letter-spacing: 8px;
+  background: linear-gradient(135deg, #ffd000, #ff6b00, #ff3b3b);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(255,208,0,0.6));
+  line-height: 1; margin-bottom: 8px;
+}
+.finish-sub-title {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(24px,6vw,36px); letter-spacing: 4px;
+  color: var(--cyan); margin-bottom: 16px;
+}
+.finish-desc {
+  font-size: 15px; color: var(--muted); max-width: 400px;
+  line-height: 1.6; margin-bottom: 2rem;
+}
+.finish-stats {
+  display: flex; gap: 1.5rem; justify-content: center;
+  margin-bottom: 2rem;
+}
+.fstat {
+  text-align: center;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px 24px;
+}
+.fstat-num { font-family: 'Bangers', cursive; font-size: 36px; color: var(--gold); line-height: 1; }
+.fstat-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--muted); letter-spacing: 2px; margin-top: 2px; }
+.finish-close-btn {
+  background: var(--gold); color: #000;
+  border: none; border-radius: 4px;
+  font-family: 'Bangers', cursive;
+  font-size: 22px; letter-spacing: 4px;
+  padding: 14px 40px; cursor: pointer;
+  box-shadow: 0 0 24px rgba(255,208,0,0.5);
+  transition: all 0.2s;
+}
+.finish-close-btn:hover { box-shadow: 0 0 40px rgba(255,208,0,0.8); transform: scale(1.04); }
+
+/* === PARTICLES === */
+.particles-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+.particle {
+  position: absolute; border-radius: 2px;
+  animation: pFall linear forwards;
+}
+@keyframes pFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg) scale(0.2); opacity: 0; }
+}
+.shockwave {
+  position: absolute; border-radius: 50%;
+  border: 3px solid var(--gold);
+  animation: shockExpand 0.7s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes shockExpand {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(6); opacity: 0; }
+}
+.spark {
+  position: absolute; width: 3px; height: 12px;
+  border-radius: 2px;
+  animation: sparkFly linear forwards;
+}
+@keyframes sparkFly {
+  from { transform: translate(0,0) rotate(var(--angle)); opacity: 1; }
+  to { transform: translate(var(--tx), var(--ty)) rotate(var(--angle)); opacity: 0; }
+}
+
+/* reset */
+.reset-link {
+  display: block; text-align: center;
+  margin-top: 2rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  letter-spacing: 2px; text-decoration: underline;
+  cursor: pointer; background: none; border: none;
+}
+.reset-link:hover { color: var(--text); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-wrap">
+  <div class="bg-rays"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-glow glow-gold"></div>
+  <div class="bg-glow glow-blue"></div>
+  <div class="bg-glow glow-red"></div>
+  <div class="halftone"></div>
+</div>
+
+<!-- PARTICLES -->
+<div class="particles-wrap" id="particles-wrap"></div>
+
+<!-- FINISH OVERLAY -->
+<div class="finish-overlay" id="finish-overlay">
+  <div class="finish-emblem">⚡🏆⚡</div>
+  <div class="finish-title-main">MISI SELESAI!</div>
+  <div class="finish-sub-title">HERO MODE ACTIVATED</div>
+  <div class="finish-desc">Kamu sudah menyelesaikan semua latihan hari ini.<br>Hari yang luar biasa untuk seorang pahlawan!</div>
+  <div class="finish-stats">
+    <div class="fstat"><div class="fstat-num" id="fs-streak">0</div><div class="fstat-label">Streak</div></div>
+    <div class="fstat"><div class="fstat-num" id="fs-total">0</div><div class="fstat-label">Total Sesi</div></div>
+    <div class="fstat"><div class="fstat-num">3</div><div class="fstat-label">Latihan</div></div>
+  </div>
+  <button class="finish-close-btn" onclick="closeFinish()">LANJUTKAN →</button>
+</div>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="hero-badge">⚡ SUPERHERO WORKOUT TRACKER ⚡</div>
+    <div class="logo-wrap">
+      <span class="logo-shadow" aria-hidden="true">HERO GAINZ</span>
+      <span class="logo">HERO GAINZ</span>
+    </div>
+    <div class="logo-sub">// dada · trisep · kaki · setiap hari</div>
+  </div>
+
+  <!-- Stat bar -->
+  <div class="stat-bar">
+    <div class="stat-card streak">
+      <div class="stat-icon">🔥</div>
+      <div class="stat-num" id="stat-streak">0</div>
+      <div class="stat-label">hari streak</div>
+    </div>
+    <div class="stat-card total">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">total sesi</div>
+    </div>
+    <div class="stat-card power">
+      <div class="stat-icon">💪</div>
+      <div class="stat-num" id="stat-power">0</div>
+      <div class="stat-label">latihan done</div>
+    </div>
+  </div>
+
+  <!-- Today progress -->
+  <div class="today-section">
+    <div class="section-title"><span class="icon">⚡</span>HARI INI</div>
+    <div class="today-header">
+      <div class="today-date" id="today-date-label">—</div>
+    </div>
+    <div class="power-bar-wrap">
+      <div class="power-label-row">
+        <span class="power-label">// power level hari ini</span>
+        <span class="power-pct" id="power-pct">0%</span>
+      </div>
+      <div class="power-track">
+        <div class="power-fill" id="power-fill" style="width:0%"></div>
+      </div>
+      <div class="power-dots" id="power-dots"></div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div>
+    <div class="section-title"><span class="icon">📅</span>KALENDER HERO</div>
+    <div class="calendar-wrap">
+      <div class="cal-nav">
+        <button class="cal-btn" id="prev-btn">‹</button>
+        <div class="cal-month" id="cal-month-label">—</div>
+        <button class="cal-btn" id="next-btn">›</button>
+      </div>
+      <div class="cal-days-header" id="cal-days-header"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="day-detail" id="day-detail">
+        <div class="detail-title" id="detail-title">—</div>
+        <div class="detail-items" id="detail-items"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exercises -->
+  <div>
+    <div class="section-title"><span class="icon">🥊</span>LATIHAN HARI INI</div>
+    <div class="exercises" id="exercises"></div>
+  </div>
+
+  <button class="reset-link" onclick="resetToday()">↺ reset latihan hari ini</button>
+</div>
+
+<script>
+// ============ DATA ============
+const exercises = [
+  {
+    id: 0, cat: 'dada', catLabel: 'OTOT DADA', name: 'Push-Up',
+    sets: '4 set × 12 repetisi · Istirahat 60 detik',
+    steps: [
+      'Posisi plank, tangan sedikit lebih lebar dari bahu.',
+      'Turunkan dada ke lantai, siku 45° dari tubuh.',
+      'Jaga tubuh lurus seperti papan dari kepala ke tumit.',
+      'Dorong kuat kembali ke atas, luruskan siku.',
+      'Napas masuk saat turun, napas keluar saat naik.'
+    ],
+    tip: '💡 Variasi: Close-grip push-up untuk lebih fokus ke trisep. Kaki di kursi = lebih berat!'
+  },
+  {
+    id: 1, cat: 'trisep', catLabel: 'TRISEP', name: 'Tricep Dip',
+    sets: '3 set × 10 repetisi · Istirahat 60 detik',
+    steps: [
+      'Duduk di pinggir kursi kokoh, tangan di sisi panggul.',
+      'Geser tubuh ke depan, bokong menggantung di luar kursi.',
+      'Tekuk siku perlahan turunkan tubuh hingga 90°.',
+      'Dorong naik menggunakan kekuatan lengan belakang.',
+      'Semakin lurus kaki ke depan, semakin berat bebannya.'
+    ],
+    tip: '💡 Jaga bahu rileks, jangan naik ke telinga saat bergerak. Rasakan bakarannya!'
+  },
+  {
+    id: 2, cat: 'kaki', catLabel: 'OTOT KAKI', name: 'Squat',
+    sets: '4 set × 15 repetisi · Istirahat 60 detik',
+    steps: [
+      'Berdiri kaki selebar bahu, jari kaki sedikit keluar.',
+      'Angkat tangan lurus ke depan untuk keseimbangan.',
+      'Turunkan pinggul seperti hendak duduk di kursi.',
+      'Lutut sejajar jari kaki, tidak masuk ke dalam.',
+      'Dorong lewat tumit kembali ke posisi berdiri.'
+    ],
+    tip: '💡 Tambah beban dengan botol air di dada (goblet squat). Turun perlahan = lebih efektif!'
+  }
+];
+
+const DAYS_ID = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const DAYS_FULL = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const MONTHS_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const PCOLORS = ['#ffd000','#39ff14','#00e5ff','#ff3b3b','#ff3b8f','#ffffff','#ffaa00'];
+
+// ============ STORAGE ============
+function todayKey() { return 'hg_day_' + dateStr(new Date()); }
+function dateStr(d) { return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+function getDayData(d) {
+  try { const v = localStorage.getItem('hg_day_' + dateStr(d)); return v ? JSON.parse(v) : null; }
+  catch(e) { return null; }
+}
+function setDayData(d, val) {
+  try { localStorage.setItem('hg_day_' + dateStr(d), JSON.stringify(val)); } catch(e) {}
+}
+function getGlobal() {
+  try { const v = localStorage.getItem('hg_global'); return v ? JSON.parse(v) : { total: 0 }; } catch(e) { return { total: 0 }; }
+}
+function setGlobal(val) { try { localStorage.setItem('hg_global', JSON.stringify(val)); } catch(e) {} }
+
+// ============ STATE ============
+let todayDone = new Set();
+let calViewDate = new Date();
+let selectedCalDate = null;
+
+function init() {
+  const saved = getDayData(new Date());
+  if (saved && saved.done) todayDone = new Set(saved.done);
+
+  setupDate();
+  buildPowerDots();
+  buildExercises();
+  buildCalendar();
+  updateProgress();
+  updateStats();
+}
+
+function setupDate() {
+  const d = new Date();
+  document.getElementById('today-date-label').textContent =
+    `${DAYS_FULL[d.getDay()]}, ${d.getDate()} ${MONTHS_ID[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ============ PROGRESS ============
+function buildPowerDots() {
+  const wrap = document.getElementById('power-dots');
+  wrap.innerHTML = '';
+  exercises.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'pdot' + (todayDone.has(i) ? ' lit' : '');
+    dot.id = 'pdot-' + i;
+    wrap.appendChild(dot);
+  });
+}
+
+function updateProgress() {
+  const pct = Math.round((todayDone.size / exercises.length) * 100);
+  document.getElementById('power-fill').style.width = pct + '%';
+  document.getElementById('power-pct').textContent = pct + '%';
+  exercises.forEach((_, i) => {
+    const dot = document.getElementById('pdot-' + i);
+    if (dot) dot.className = 'pdot' + (todayDone.has(i) ? ' lit' : '');
+  });
+}
+
+function saveTodayData() {
+  const d = new Date();
+  const existing = getDayData(d) || {};
+  setDayData(d, { ...existing, done: [...todayDone], doneDetails: exercises.filter(e => todayDone.has(e.id)).map(e => ({ id: e.id, cat: e.cat, catLabel: e.catLabel, name: e.name })) });
+}
+
+// ============ STATS ============
+function updateStats() {
+  const global = getGlobal();
+  const streak = calcStreak();
+  document.getElementById('stat-streak').textContent = streak;
+  document.getElementById('stat-total').textContent = global.total || 0;
+  document.getElementById('stat-power').textContent = countAllDone();
+  document.getElementById('fs-streak').textContent = streak;
+  document.getElementById('fs-total').textContent = global.total || 0;
+}
+
+function calcStreak() {
+  let streak = 0;
+  const d = new Date();
+  // Check if today is complete
+  const todayData = getDayData(d);
+  if (!todayData || !todayData.done || todayData.done.length < exercises.length) {
+    d.setDate(d.getDate() - 1);
+  }
+  for (let i = 0; i < 365; i++) {
+    const data = getDayData(d);
+    if (data && data.done && data.done.length >= exercises.length) {
+      streak++;
+      d.setDate(d.getDate() - 1);
+    } else break;
+  }
+  return streak;
+}
+
+function countAllDone() {
+  let count = 0;
+  try {
+    for (let k in localStorage) {
+      if (k.startsWith('hg_day_')) {
+        const v = JSON.parse(localStorage.getItem(k));
+        if (v && v.done) count += v.done.length;
+      }
+    }
+  } catch(e) {}
+  return count;
+}
+
+// ============ EXERCISES ============
+function buildExercises() {
+  const wrap = document.getElementById('exercises');
+  wrap.innerHTML = '';
+  exercises.forEach((ex, i) => {
+    const isDone = todayDone.has(i);
+    const card = document.createElement('div');
+    card.className = 'ex-card' + (isDone ? ' done' : '');
+    card.id = 'card-' + i;
+    card.dataset.cat = ex.cat;
+    card.innerHTML = `
+      <div class="ex-header">
+        <div class="ex-num">0${i+1}</div>
+        <div class="ex-info">
+          <div class="ex-cat-tag">${ex.catLabel}</div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-sets">${ex.sets}</div>
+        </div>
+        <div class="ex-right">
+          <div class="ex-check">${isDone ? '✓' : ''}</div>
+          <div class="ex-hint">${isDone ? 'DONE' : 'TAP ↓'}</div>
+        </div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-body-inner">
+          <div class="steps-label">// cara melakukan</div>
+          <ul class="steps">
+            ${ex.steps.map((s, j) => `<li class="step"><span class="step-n">${j+1}</span><span>${s}</span></li>`).join('')}
+          </ul>
+          <div class="tip-box">${ex.tip}</div>
+          ${!isDone ? `<button class="done-btn" data-id="${i}">⚡ SELESAI — NEXT LEVEL!</button>` : ''}
+          <div class="done-complete-label">✓ MISI SELESAI — HERO!</div>
+        </div>
+      </div>
+    `;
+    card.querySelector('.ex-header').addEventListener('click', () => card.classList.toggle('open'));
+    const btn = card.querySelector('.done-btn');
+    if (btn) btn.addEventListener('click', e => { e.stopPropagation(); markDone(i, btn); });
+    wrap.appendChild(card);
+  });
+}
+
+function markDone(i, btn) {
+  todayDone.add(i);
+  saveTodayData();
+
+  const card = document.getElementById('card-' + i);
+  const rect = btn.getBoundingClientRect();
+  triggerEpicAnimation(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+  card.classList.add('done');
+  card.querySelector('.ex-check').textContent = '✓';
+  card.querySelector('.ex-hint').textContent = 'DONE';
+  if (card.querySelector('.done-btn')) card.querySelector('.done-btn').remove();
+
+  buildPowerDots();
+  updateProgress();
+  buildCalendar();
+
+  if (todayDone.size === exercises.length) {
+    const global = getGlobal();
+    global.total = (global.total || 0) + 1;
+    setGlobal(global);
+    updateStats();
+    setTimeout(() => {
+      document.getElementById('finish-overlay').classList.add('show');
+      launchMegaCelebration();
+    }, 800);
+  } else {
+    updateStats();
+  }
+}
+
+// ============ ANIMATIONS ============
+function triggerEpicAnimation(cx, cy) {
+  const wrap = document.getElementById('particles-wrap');
+
+  // Shockwave
+  const sw = document.createElement('div');
+  sw.className = 'shockwave';
+  sw.style.cssText = `width:40px;height:40px;left:${cx-20}px;top:${cy-20}px;`;
+  wrap.appendChild(sw);
+  setTimeout(() => sw.remove(), 800);
+
+  // Sparks
+  for (let k = 0; k < 16; k++) {
+    const angle = (k / 16) * 360;
+    const dist = 60 + Math.random() * 60;
+    const rad = angle * Math.PI / 180;
+    const sp = document.createElement('div');
+    sp.className = 'spark';
+    sp.style.cssText = `
+      left:${cx}px; top:${cy}px;
+      background:${PCOLORS[k % PCOLORS.length]};
+      --angle:${angle}deg;
+      --tx:${Math.cos(rad)*dist}px;
+      --ty:${Math.sin(rad)*dist}px;
+      animation-duration:0.5s;
+    `;
+    wrap.appendChild(sp);
+    setTimeout(() => sp.remove(), 600);
+  }
+
+  // Particles
+  for (let k = 0; k < 50; k++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 5 + Math.random() * 10;
+    const col = PCOLORS[Math.floor(Math.random() * PCOLORS.length)];
+    const dur = 0.8 + Math.random() * 1.2;
+    const delay = Math.random() * 0.3;
+    p.style.cssText = `
+      left:${cx + (Math.random()-0.5)*60}px;
+      top:${cy}px;
+      width:${size}px; height:${size}px;
+      background:${col};
+      border-radius:${Math.random()>0.4?'50%':'2px'};
+      animation-duration:${dur}s;
+      animation-delay:${delay}s;
+    `;
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), (dur + delay) * 1000 + 200);
+  }
+}
+
+function launchMegaCelebration() {
+  const wrap = document.getElementById('particles-wrap');
+  for (let burst = 0; burst < 8; burst++) {
+    setTimeout(() => {
+      const cx = window.innerWidth * (0.1 + Math.random() * 0.8);
+      const cy = window.innerHeight * (0.1 + Math.random() * 0.5);
+      // Shockwave
+      const sw = document.createElement('div');
+      sw.className = 'shockwave';
+      sw.style.cssText = `width:40px;height:40px;left:${cx-20}px;top:${cy-20}px;border-color:${PCOLORS[burst%PCOLORS.length]};`;
+      wrap.appendChild(sw);
+      setTimeout(() => sw.remove(), 800);
+      // Particles
+      for (let k = 0; k < 70; k++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = 5 + Math.random() * 12;
+        const col = PCOLORS[Math.floor(Math.random() * PCOLORS.length)];
+        const dur = 1 + Math.random() * 1.5;
+        const delay = Math.random() * 0.4;
+        p.style.cssText = `
+          left:${cx + (Math.random()-0.5)*100}px;
+          top:${cy}px;
+          width:${size}px; height:${size}px;
+          background:${col};
+          border-radius:${Math.random()>0.4?'50%':'2px'};
+          animation-duration:${dur}s;
+          animation-delay:${delay}s;
+        `;
+        wrap.appendChild(p);
+        setTimeout(() => p.remove(), (dur + delay) * 1000 + 300);
+      }
+    }, burst * 300);
+  }
+}
+
+function closeFinish() {
+  document.getElementById('finish-overlay').classList.remove('show');
+}
+
+// ============ CALENDAR ============
+function buildCalendar() {
+  const year = calViewDate.getFullYear();
+  const month = calViewDate.getMonth();
+  document.getElementById('cal-month-label').textContent = `${MONTHS_ID[month].toUpperCase()} ${year}`;
+
+  // Day headers
+  const hdr = document.getElementById('cal-days-header');
+  hdr.innerHTML = DAYS_ID.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+  // Grid
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const today = new Date();
+
+  // Empty cells
+  for (let i = 0; i < firstDay; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-cell empty';
+    grid.appendChild(cell);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cellDate = new Date(year, month, d);
+    const data = getDayData(cellDate);
+    const isToday = cellDate.toDateString() === today.toDateString();
+    const isSelected = selectedCalDate && cellDate.toDateString() === selectedCalDate.toDateString();
+    const doneCount = data && data.done ? data.done.length : 0;
+    const isFull = doneCount >= exercises.length;
+    const isPartial = doneCount > 0 && !isFull;
+
+    let cls = 'cal-cell';
+    if (doneCount > 0) cls += ' has-data';
+    if (isToday) cls += ' today';
+    if (isSelected) cls += ' selected';
+    if (isFull) cls += ' full-done';
+    else if (isPartial) cls += ' partial';
+
+    const cell = document.createElement('div');
+    cell.className = cls;
+    cell.textContent = d;
+    cell.title = isFull ? 'Semua latihan selesai!' : isPartial ? `${doneCount}/${exercises.length} selesai` : 'Belum ada latihan';
+    cell.addEventListener('click', () => {
+      selectedCalDate = cellDate;
+      buildCalendar();
+      showDayDetail(cellDate, data);
+    });
+    grid.appendChild(cell);
+  }
+}
+
+function showDayDetail(date, data) {
+  const detail = document.getElementById('day-detail');
+  const titleEl = document.getElementById('detail-title');
+  const itemsEl = document.getElementById('detail-items');
+  detail.classList.add('show');
+
+  const dayName = DAYS_FULL[date.getDay()];
+  titleEl.innerHTML = `📋 ${dayName}, ${date.getDate()} ${MONTHS_ID[date.getMonth()]} ${date.getFullYear()}`;
+
+  if (!data || !data.done || data.done.length === 0) {
+    itemsEl.innerHTML = `<div class="detail-empty">// BELUM ADA LATIHAN HARI INI</div>`;
+    return;
+  }
+
+  const doneSet = new Set(data.done);
+  itemsEl.innerHTML = exercises.map(ex => {
+    const isDone = doneSet.has(ex.id);
+    return `<div class="detail-item ${isDone ? 'done-item' : ''}">
+      <span class="di-check">${isDone ? '✓' : '○'}</span>
+      <span class="di-name">${ex.name}</span>
+      <span class="di-cat" style="color:${isDone ? 'var(--green)' : 'var(--muted)'};border:1px solid ${isDone ? 'rgba(57,255,20,0.3)' : 'var(--border)'};border-radius:2px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 8px;">${ex.catLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+// Nav
+document.getElementById('prev-btn').addEventListener('click', () => {
+  calViewDate.setMonth(calViewDate.getMonth() - 1);
+  selectedCalDate = null;
+  document.getElementById('day-detail').classList.remove('show');
+  buildCalendar();
+});
+document.getElementById('next-btn').addEventListener('click', () => {
+  calViewDate.setMonth(calViewDate.getMonth() + 1);
+  selectedCalDate = null;
+  document.getElementById('day-detail').classList.remove('show');
+  buildCalendar();
+});
+
+// ============ RESET ============
+function resetToday() {
+  if (!confirm('Reset latihan hari ini?')) return;
+  todayDone = new Set();
+  setDayData(new Date(), { done: [], doneDetails: [] });
+  buildPowerDots();
+  buildExercises();
+  buildCalendar();
+  updateProgress();
+  updateStats();
+}
+
+// ============ START ============
+init();
+</script>
+</body>
+</html>
